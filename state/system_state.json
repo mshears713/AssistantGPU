@@ -1,0 +1,15 @@
+{
+  "last_bootstrap_time": null,
+  "os_info": {},
+  "python_version": null,
+  "ollama_installed": false,
+  "ollama_running": false,
+  "ollama_model": null,
+  "gpu_detected": false,
+  "gpu_info": {},
+  "last_diagnostic_status": "degraded",
+  "last_diagnostic_time": "2026-05-06T06:36:54.652909+00:00",
+  "latest_known_issue": "Startup diagnostic failures: ollama binary in PATH",
+  "current_workload_status": "fake_workload/missing_dep/failed",
+  "last_repair_packet_path": "/home/user/AssistantGPU/state/repair_packets/repair_20260506_063814.md"
+}

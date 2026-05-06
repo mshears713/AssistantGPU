@@ -1,0 +1,26 @@
+{
+  "ollama": {
+    "model": "qwen2.5:1.5b",
+    "host": "http://localhost:11434",
+    "timeout_seconds": 60,
+    "context_window": 4096
+  },
+  "paths": {
+    "state_file": "state/system_state.json",
+    "handoff_file": "state/handoff.md",
+    "repair_packets_dir": "state/repair_packets",
+    "logs_dir": "logs",
+    "workloads_dir": "workloads"
+  },
+  "diagnostics": {
+    "max_log_lines": 100,
+    "max_log_age_hours": 24,
+    "disk_warn_percent": 85,
+    "ram_warn_percent": 90
+  },
+  "helper": {
+    "log_interactions": true,
+    "show_tool_json": false,
+    "prompt_prefix": "GPU Debug Sidecar"
+  }
+}

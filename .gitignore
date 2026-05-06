@@ -216,3 +216,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# GPU Debug Sidecar — runtime files
+.venv/
+logs/*.log
+logs/ollama.log
+workloads/fake_workload/outputs/*.wav
+workloads/fake_workload/logs/*.log
+# Repair packets are generated on the target machine; don't commit them
+state/repair_packets/repair_*.md

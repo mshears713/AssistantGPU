@@ -1,3 +1,151 @@
+# GPU Debug Sidecar V1
+
+> A lightweight AI-assisted debugging sidecar for remote Linux/GPU environments.
+
+---
+
+## Quick Start (Tomorrow's Deployment)
+
+```bash
+# 1. SSH into your GPU VM
+ssh user@your-gpu-vm
+
+# 2. Clone the repo
+git clone https://github.com/mshears713/assistantgpu.git
+cd assistantgpu
+
+# 3. Bootstrap everything (installs Ollama, pulls model, runs diagnostics)
+bash bootstrap.sh
+
+# 4. Start the helper
+source .venv/bin/activate
+python helper.py
+```
+
+Once the helper is running, try these slash commands:
+
+```
+/system          → CPU/RAM/disk/GPU/Python summary
+/ollama          → Ollama install/server/model status
+/logs            → Recent errors and warnings from all log files
+/process ollama  → Check if Ollama is running
+/outputs         → Inspect workload output files
+/repo            → Git branch/commit/dirty state
+/repair          → Generate a repair packet for Claude Code
+/help            → Full command list
+/exit            → Quit
+```
+
+---
+
+## Manual Test Checklist
+
+Run these steps after bootstrapping on a fresh VM:
+
+- [ ] 1. Clone repo and run `bash bootstrap.sh`
+- [ ] 2. Confirm `Ollama installed` in bootstrap output
+- [ ] 3. Confirm model pulled (`ollama list` shows `qwen2.5:1.5b`)
+- [ ] 4. Start helper: `source .venv/bin/activate && python helper.py`
+- [ ] 5. Run `/system` — verify CPU/RAM/disk displayed
+- [ ] 6. Run `/ollama` — verify server running and model available
+- [ ] 7. Run success scenario: `python workloads/fake_workload/fake_workload.py --scenario success`
+- [ ] 8. Run `/outputs workloads/fake_workload/outputs` — verify 5 files listed
+- [ ] 9. Run failure scenario: `python workloads/fake_workload/fake_workload.py --scenario crash`
+- [ ] 10. Run `/logs workloads/fake_workload/logs` — verify errors detected
+- [ ] 11. Run `/repair "fake workload crashed"` — verify packet created
+- [ ] 12. Open the repair packet `.md` file — paste into Claude Code to confirm usefulness
+
+---
+
+## Failure Test Checklist
+
+These should not crash the helper:
+
+- [ ] Run `/ollama` when Ollama is stopped → should warn, not crash
+- [ ] Run `/outputs /nonexistent/path` → should return an error result
+- [ ] Run `/logs` when no log files exist → should warn, not crash
+- [ ] Run `python workloads/fake_workload/fake_workload.py --scenario missing_dep` → helper detects errors
+- [ ] Run `python workloads/fake_workload/fake_workload.py --scenario empty_outputs` → `/outputs` flags empty files
+- [ ] Start helper with `python helper.py --no-llm` → slash commands still work without Ollama
+
+---
+
+## Repo Structure
+
+```
+gpu-debug-sidecar/
+├── README.md                    ← This file (includes PRD below)
+├── PRD.md                       ← PRD pointer
+├── RESEARCH_NOTES.md            ← Pre-implementation decisions
+├── bootstrap.sh                 ← Single bootstrap command
+├── helper.py                    ← Interactive helper CLI
+├── requirements.txt
+├── config/
+│   └── settings.json            ← Model, paths, thresholds
+├── tools/
+│   ├── _base.py                 ← Shared utilities
+│   ├── system_status.py         ← CPU/RAM/disk/GPU
+│   ├── ollama_status.py         ← Ollama install/server/model
+│   ├── summarize_logs.py        ← Error/warning extraction
+│   ├── check_process.py         ← Process/service checker
+│   ├── inspect_outputs.py       ← Output file inspector
+│   ├── repo_status.py           ← Git state
+│   ├── generate_repair_packet.py← Claude Code repair packet
+│   ├── startup_diagnostics.py   ← Pre-helper deterministic checks
+│   └── state_manager.py         ← State/handoff file management
+├── state/
+│   ├── system_state.json        ← Machine-readable state
+│   ├── handoff.md               ← Human-readable continuity
+│   └── repair_packets/          ← Timestamped repair packets
+├── logs/
+│   ├── bootstrap.log
+│   ├── helper.log
+│   └── diagnostics.log
+├── workloads/
+│   └── fake_workload/
+│       ├── fake_workload.py     ← Test scenarios
+│       ├── fake_workload_config.json
+│       ├── outputs/
+│       └── logs/
+└── tests/
+    ├── test_tools.py
+    ├── test_state_files.py
+    └── test_repair_packet.py
+```
+
+---
+
+## Known Limitations
+
+- Ollama model (`qwen2.5:1.5b`) is best-effort at tool routing from natural language. Slash commands are always available as a reliable fallback.
+- Bootstrap script assumes Ubuntu 22.04+ / Debian-like Linux. macOS is not supported.
+- GPU detection is informational only — no GPU does not prevent the sidecar from running.
+- The `--no-llm` flag disables LLM interaction entirely; all slash commands still work.
+
+---
+
+## Running Tests
+
+```bash
+source .venv/bin/activate
+python -m pytest tests/ -v
+```
+
+All 56 tests should pass.
+
+---
+
+## If Something Goes Wrong
+
+1. Check `logs/bootstrap.log` for bootstrap failures.
+2. Run `/repair` in the helper to generate a Claude Code packet.
+3. The packet is at `state/repair_packets/repair_YYYYMMDD_HHMMSS.md`.
+4. Paste the packet into Claude Code with: _"I'm debugging a remote GPU workstation. Here's my repair packet:"_
+
+---
+
+---
+
 # PRD: GPU Debug Sidecar V1
 
 ## Project Name

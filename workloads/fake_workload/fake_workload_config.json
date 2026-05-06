@@ -1,0 +1,15 @@
+{
+  "workload_name": "fake_tts_batch",
+  "version": "1.0",
+  "description": "Simulates a TTS batch processing workload for sidecar testing.",
+  "inputs": [
+    {"id": "item_001", "text": "Hello world", "voice": "default"},
+    {"id": "item_002", "text": "Testing the sidecar", "voice": "default"},
+    {"id": "item_003", "text": "GPU diagnostic system", "voice": "default"},
+    {"id": "item_004", "text": "Remote workstation helper", "voice": "default"},
+    {"id": "item_005", "text": "Repair packet generated", "voice": "default"}
+  ],
+  "output_dir": "workloads/fake_workload/outputs",
+  "log_dir": "workloads/fake_workload/logs",
+  "simulate_duration_seconds": 2
+}

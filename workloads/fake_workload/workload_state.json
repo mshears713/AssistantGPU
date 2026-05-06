@@ -1,0 +1,8 @@
+{
+  "scenario": "missing_dep",
+  "status": "failed",
+  "run_time": "2026-05-06T06:35:27.103345+00:00",
+  "output_files": [],
+  "error": "No module named 'tts_engine'",
+  "log_file": "/home/user/AssistantGPU/workloads/fake_workload/logs/run_20260506_063527.log"
+}
